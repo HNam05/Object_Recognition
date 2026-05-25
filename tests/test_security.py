@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+import os
+import socket
+from pathlib import Path
+
+import pytest
+
+from vision_studio.runtime import configure_local_runtime_paths
+from vision_studio.security import (
+    NetworkBlockedError,
+    SecurityError,
+    block_network_connections,
+    file_sha256,
+    resolve_model_path,
+    strict_offline_env,
+    verify_trusted_model,
+)
+
+
+def write_model(root: Path, name: str = "demo.pt", content: bytes = b"trusted model") -> Path:
+    model_path = root / "models" / name
+    model_path.parent.mkdir(parents=True)
+    model_path.write_bytes(content)
+    model_path.with_suffix(model_path.suffix + ".sha256").write_text(file_sha256(model_path), encoding="utf-8")
+    return model_path
+
+
+def test_verify_trusted_model_with_sidecar(tmp_path: Path) -> None:
+    model_path = write_model(tmp_path)
+
+    trusted = verify_trusted_model("models/demo.pt", workspace_root=tmp_path)
+
+    assert trusted.path == model_path
+    assert trusted.sha256 == file_sha256(model_path)
+
+
+def test_verify_trusted_model_with_explicit_hash(tmp_path: Path) -> None:
+    model_path = write_model(tmp_path)
+
+    trusted = verify_trusted_model("models/demo.pt", workspace_root=tmp_path, expected_sha256=file_sha256(model_path))
+
+    assert trusted.path == model_path
+
+
+def test_verify_trusted_model_rejects_hash_mismatch(tmp_path: Path) -> None:
+    write_model(tmp_path)
+    bad_hash = "0" * 64
+
+    with pytest.raises(SecurityError, match="mismatch"):
+        verify_trusted_model("models/demo.pt", workspace_root=tmp_path, expected_sha256=bad_hash)
+
+
+@pytest.mark.parametrize(
+    "model",
+    [
+        "https://example.com/yolo26n.pt",
+        "yolo26n.pt",
+        "../models/yolo26n.pt",
+        "models/../models/yolo26n.pt",
+        "models/yolo26n.onnx",
+    ],
+)
+def test_rejects_untrusted_model_references(tmp_path: Path, model: str) -> None:
+    with pytest.raises(SecurityError):
+        resolve_model_path(model, workspace_root=tmp_path)
+
+
+def test_rejects_model_path_outside_models(tmp_path: Path) -> None:
+    outside = tmp_path / "outside.pt"
+    outside.write_bytes(b"nope")
+
+    with pytest.raises(SecurityError, match="models"):
+        resolve_model_path(outside, workspace_root=tmp_path)
+
+
+def test_rejects_linked_models_root_outside_workspace(tmp_path: Path) -> None:
+    outside = tmp_path.parent / f"{tmp_path.name}-outside-models"
+    outside.mkdir()
+    linked_models = tmp_path / "models"
+    try:
+        linked_models.symlink_to(outside, target_is_directory=True)
+    except OSError as exc:
+        pytest.skip(f"symlink creation is not available: {exc}")
+
+    with pytest.raises(SecurityError, match="models root"):
+        resolve_model_path("models/demo.pt", workspace_root=tmp_path)
+
+
+def test_runtime_sets_strict_offline_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for key in [*strict_offline_env(), "YOLO_CONFIG_DIR", "MPLCONFIGDIR"]:
+        monkeypatch.delenv(key, raising=False)
+
+    configure_local_runtime_paths(tmp_path / "outputs", tmp_path)
+
+    for key, value in strict_offline_env().items():
+        assert os.environ[key] == value
+    assert Path(os.environ["YOLO_CONFIG_DIR"]) == tmp_path / "outputs" / "runtime"
+    assert Path(os.environ["MPLCONFIGDIR"]) == tmp_path / "outputs" / "runtime" / "matplotlib"
+
+
+def test_runtime_overrides_unsafe_environment_values(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("YOLO_OFFLINE", "false")
+    monkeypatch.setenv("YOLO_AUTOINSTALL", "true")
+    monkeypatch.setenv("YOLO_CONFIG_DIR", str(tmp_path / "untrusted"))
+
+    configure_local_runtime_paths(tmp_path / "outputs", tmp_path)
+
+    assert os.environ["YOLO_OFFLINE"] == "true"
+    assert os.environ["YOLO_AUTOINSTALL"] == "false"
+    assert Path(os.environ["YOLO_CONFIG_DIR"]) == tmp_path / "outputs" / "runtime"
+
+
+def test_network_guard_blocks_socket_connections() -> None:
+    with block_network_connections():
+        with pytest.raises(NetworkBlockedError):
+            socket.create_connection(("127.0.0.1", 9), timeout=0.01)
+
+        with pytest.raises(NetworkBlockedError):
+            socket.socket().connect(("127.0.0.1", 9))

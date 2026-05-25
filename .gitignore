@@ -1,0 +1,16 @@
+.venv/
+.uv-cache/
+.uv-python/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+outputs/
+models/*.pt
+models/*.onnx
+models/*.engine
+models/*.bin
+models/**/*.pt
+models/**/*.onnx
+models/**/*.engine
+models/**/*.bin

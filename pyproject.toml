@@ -1,0 +1,35 @@
+[project]
+name = "webcam-ai-vision-studio"
+version = "0.1.0"
+description = "CPU-friendly real-time webcam computer vision studio with YOLO detection and hand landmarks."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = "Apache-2.0"
+dependencies = [
+    "mediapipe>=0.10.14,<0.11",
+    "numpy>=1.26.4,<2.0",
+    "opencv-python>=4.10.0.84,<5.0",
+    "rich>=13.7.1",
+    "typer>=0.12.5",
+    "ultralytics>=8.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[project.scripts]
+vision-studio = "vision_studio.cli:main"
+
+[build-system]
+requires = ["flit_core>=3.12,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.flit.module]
+name = "vision_studio"

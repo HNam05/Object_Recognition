@@ -1,0 +1,37 @@
+# Security Policy
+
+## Local-Only Runtime
+
+AI Vision Studio is designed to run locally on this laptop. Runtime network use is blocked in Python with a socket guard, and Ultralytics is configured with:
+
+```text
+YOLO_OFFLINE=true
+YOLO_AUTOINSTALL=false
+ULTRALYTICS_OFFLINE=true
+```
+
+Do not add runtime downloads, cloud APIs, telemetry, remote model URLs, or background update checks without an explicit security review.
+
+## Model Trust
+
+YOLO `.pt` files are loaded by PyTorch and must be treated as trusted artifacts. The app only accepts model files under `models/` and verifies SHA-256 before loading.
+
+Accepted forms:
+
+```text
+models/yolo26n.pt
+models/yolo26n.pt + models/yolo26n.pt.sha256
+models/yolo26n.pt --model-sha256 <64 hex chars>
+```
+
+Rejected forms include remote URLs, bare model names such as `yolo26n.pt`, path traversal, non-`.pt` files, and files outside `models/`.
+
+## Webcam Privacy
+
+Frames stay in memory unless the user presses `s`. Screenshots are written only under `outputs/screenshots/`. Do not add automatic recording, frame upload, or persistent frame logging.
+
+Output paths must stay under `outputs/` and must not contain `..` path traversal segments, even when they would resolve back into the output directory.
+
+## Known Limits
+
+The Python network guard blocks Python socket connections, but it is not an operating-system firewall. Keep Windows firewall and camera permissions configured normally.
