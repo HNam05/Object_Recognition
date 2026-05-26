@@ -4,9 +4,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Iterable
 
-from .config import DEFAULT_MODEL, clamp_confidence
+from .config import DEFAULT_IGNORED_LABELS, DEFAULT_MODEL, clamp_confidence, normalize_label_filter
 from .runtime import configure_local_runtime_paths
-from .security import TrustedModel, block_network_connections, verify_trusted_model
+from .security import SecurityError, TrustedModel, block_network_connections, verify_trusted_model
 
 
 class DependencyError(RuntimeError):
@@ -58,10 +58,12 @@ class ObjectDetector:
         confidence: float = 0.35,
         *,
         model_sha256: str | None = None,
+        ignored_labels: Iterable[str] | str | None = DEFAULT_IGNORED_LABELS,
         outputs_dir: Path = Path("outputs"),
         workspace_root: Path | None = None,
     ) -> None:
         self.confidence = clamp_confidence(confidence)
+        self.ignored_labels = normalize_label_filter(ignored_labels)
         self.trusted_model = verify_trusted_model(
             model_name,
             workspace_root=workspace_root,
@@ -88,9 +90,22 @@ class ObjectDetector:
         self.confidence = clamp_confidence(confidence)
         return self.confidence
 
+    def set_ignored_labels(self, ignored_labels: Iterable[str] | str | None) -> tuple[str, ...]:
+        self.ignored_labels = normalize_label_filter(ignored_labels)
+        return self.ignored_labels
+
     def predict(self, frame) -> list[Detection]:
         with block_network_connections():
-            results = self.model.predict(frame, conf=self.confidence, imgsz=640, device="cpu", verbose=False)
+            results = self.model.predict(
+                frame,
+                conf=self.confidence,
+                imgsz=640,
+                device="cpu",
+                verbose=False,
+                save=False,
+                show=False,
+                stream=False,
+            )
         if not results:
             return []
 
@@ -107,26 +122,49 @@ class ObjectDetector:
         for box, confidence, class_id in zip(xyxy, confs, classes, strict=False):
             x1, y1, x2, y2 = (int(round(value)) for value in box[:4])
             label = self.names.get(int(class_id), str(int(class_id)))
+            if label.lower() in self.ignored_labels:
+                continue
             detections.append(Detection((x1, y1, x2, y2), label, float(confidence)))
         return detections
 
 
 class HandDetector:
-    def __init__(self, max_num_hands: int = 2) -> None:
+    def __init__(
+        self,
+        max_num_hands: int = 2,
+        *,
+        outputs_dir: Path = Path("outputs"),
+        workspace_root: Path | None = None,
+    ) -> None:
+        self._hands = None
+
+        configure_local_runtime_paths(outputs_dir, workspace_root)
         with block_network_connections():
             try:
                 import mediapipe as mp
             except ImportError as exc:
                 raise DependencyError("Install the locked runtime dependencies first: uv sync --locked") from exc
 
-            self._mp_hands = mp.solutions.hands
-            self._hands = self._mp_hands.Hands(
-                static_image_mode=False,
-                max_num_hands=max_num_hands,
-                model_complexity=0,
-                min_detection_confidence=0.55,
-                min_tracking_confidence=0.5,
-            )
+            solutions = getattr(mp, "solutions", None)
+            hands_module = getattr(solutions, "hands", None) if solutions is not None else None
+            if hands_module is None:
+                raise DependencyError(
+                    "Hand tracking requires the locked MediaPipe legacy hands backend. "
+                    "Run uv sync --locked and keep mediapipe pinned to 0.10.21."
+                )
+
+            try:
+                self._hands = hands_module.Hands(
+                    static_image_mode=False,
+                    max_num_hands=max_num_hands,
+                    model_complexity=0,
+                    min_detection_confidence=0.55,
+                    min_tracking_confidence=0.5,
+                )
+            except SecurityError:
+                raise
+            except Exception as exc:
+                raise DependencyError("Could not start the local MediaPipe hand tracker.") from exc
 
     def detect(self, frame) -> list[HandObservation]:
         with block_network_connections():
@@ -136,24 +174,35 @@ class HandDetector:
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             rgb.flags.writeable = False
             results = self._hands.process(rgb)
+            return self._observations_from_legacy_result(results, width, height)
+
+    def _observations_from_legacy_result(self, results, width: int, height: int) -> list[HandObservation]:
         if not results.multi_hand_landmarks:
             return []
-
         hands: list[HandObservation] = []
         handedness = results.multi_handedness or []
         for index, landmark_set in enumerate(results.multi_hand_landmarks):
             classification = handedness[index].classification[0] if index < len(handedness) else None
             label = classification.label if classification else f"Hand {index + 1}"
             confidence = float(classification.score) if classification else 0.0
-            points = tuple(
-                (
-                    int(max(0, min(width - 1, landmark.x * width))),
-                    int(max(0, min(height - 1, landmark.y * height))),
+            hands.append(
+                HandObservation(
+                    label=label,
+                    confidence=confidence,
+                    landmarks=self._normalized_points(landmark_set.landmark, width, height),
                 )
-                for landmark in landmark_set.landmark
             )
-            hands.append(HandObservation(label=label, confidence=confidence, landmarks=points))
         return hands
 
+    def _normalized_points(self, landmarks, width: int, height: int) -> tuple[tuple[int, int], ...]:
+        return tuple(
+            (
+                int(max(0, min(width - 1, landmark.x * width))),
+                int(max(0, min(height - 1, landmark.y * height))),
+            )
+            for landmark in landmarks
+        )
+
     def close(self) -> None:
-        self._hands.close()
+        if self._hands is not None:
+            self._hands.close()

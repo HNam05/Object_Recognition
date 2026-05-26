@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import socket
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,10 @@ from vision_studio.security import (
     strict_offline_env,
     verify_trusted_model,
 )
+
+
+def powershell_quote(value: Path) -> str:
+    return "'" + str(value).replace("'", "''") + "'"
 
 
 def write_model(root: Path, name: str = "demo.pt", content: bytes = b"trusted model") -> Path:
@@ -87,6 +92,39 @@ def test_rejects_linked_models_root_outside_workspace(tmp_path: Path) -> None:
         resolve_model_path("models/demo.pt", workspace_root=tmp_path)
 
 
+def test_rejects_junction_models_root_outside_workspace(tmp_path: Path) -> None:
+    if os.name != "nt":
+        pytest.skip("Windows junction test")
+
+    outside = tmp_path.parent / f"{tmp_path.name}-outside-models-junction"
+    outside.mkdir()
+    linked_models = tmp_path / "models"
+    command = (
+        "New-Item -ItemType Junction "
+        f"-Path {powershell_quote(linked_models)} "
+        f"-Target {powershell_quote(outside)} | Out-Null"
+    )
+    try:
+        subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                command,
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        pytest.skip(f"junction creation is not available: {exc}")
+
+    with pytest.raises(SecurityError, match="models root"):
+        resolve_model_path("models/demo.pt", workspace_root=tmp_path)
+
+
+
 def test_runtime_sets_strict_offline_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     for key in [*strict_offline_env(), "YOLO_CONFIG_DIR", "MPLCONFIGDIR"]:
         monkeypatch.delenv(key, raising=False)
@@ -109,6 +147,53 @@ def test_runtime_overrides_unsafe_environment_values(tmp_path: Path, monkeypatch
     assert os.environ["YOLO_OFFLINE"] == "true"
     assert os.environ["YOLO_AUTOINSTALL"] == "false"
     assert Path(os.environ["YOLO_CONFIG_DIR"]) == tmp_path / "outputs" / "runtime"
+
+
+def test_runtime_rejects_linked_runtime_dir_outside_outputs(tmp_path: Path) -> None:
+    outside = tmp_path.parent / f"{tmp_path.name}-outside-runtime"
+    outside.mkdir()
+    runtime = tmp_path / "outputs" / "runtime"
+    runtime.parent.mkdir()
+    try:
+        runtime.symlink_to(outside, target_is_directory=True)
+    except OSError as exc:
+        pytest.skip(f"symlink creation is not available: {exc}")
+
+    with pytest.raises(SecurityError, match="output child"):
+        configure_local_runtime_paths(tmp_path / "outputs", tmp_path)
+
+
+def test_runtime_rejects_junction_runtime_dir_outside_outputs(tmp_path: Path) -> None:
+    if os.name != "nt":
+        pytest.skip("Windows junction test")
+
+    outside = tmp_path.parent / f"{tmp_path.name}-outside-runtime-junction"
+    outside.mkdir()
+    runtime = tmp_path / "outputs" / "runtime"
+    runtime.parent.mkdir()
+    command = (
+        "New-Item -ItemType Junction "
+        f"-Path {powershell_quote(runtime)} "
+        f"-Target {powershell_quote(outside)} | Out-Null"
+    )
+    try:
+        subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                command,
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        pytest.skip(f"junction creation is not available: {exc}")
+
+    with pytest.raises(SecurityError, match="output child"):
+        configure_local_runtime_paths(tmp_path / "outputs", tmp_path)
 
 
 def test_network_guard_blocks_socket_connections() -> None:

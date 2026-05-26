@@ -94,6 +94,8 @@ def draw_hud(
     object_counts: Counter[str],
     hand_count: int,
     hud_enabled: bool,
+    mirror_enabled: bool,
+    ignored_labels: tuple[str, ...],
     screenshot_message: str | None,
     low_fps: bool,
 ) -> None:
@@ -104,7 +106,7 @@ def draw_hud(
 
     height, width = frame.shape[:2]
     panel_width = min(470, width - 24)
-    panel_height = 146
+    panel_height = 170
     x, y = 14, 14
     draw_panel(frame, (x, y), (x + panel_width, y + panel_height))
 
@@ -116,16 +118,19 @@ def draw_hud(
     status = "LOW FPS" if low_fps else "LIVE"
     line_1 = f"Mode: {mode.value.upper()}    FPS: {fps:4.1f}    {status}"
     line_2 = f"Model: {model_name}    Conf: {confidence:.0%}"
+    filters = ",".join(ignored_labels) if ignored_labels else "none"
+    line_3 = f"Mirror: {'ON' if mirror_enabled else 'OFF'}    Ignore: {filters}"
     draw_text(frame, line_1, (x + 18, y + 66), scale=0.5)
     draw_text(frame, line_2, (x + 18, y + 92), scale=0.5)
+    draw_text(frame, line_3, (x + 18, y + 118), scale=0.5)
 
     if object_counts:
         top_counts = "  ".join(f"{name}:{count}" for name, count in object_counts.most_common(4))
     else:
         top_counts = "objects: none"
-    draw_text(frame, f"{top_counts}    hands:{hand_count}", (x + 18, y + 118), scale=0.5)
+    draw_text(frame, f"{top_counts}    hands:{hand_count}", (x + 18, y + 144), scale=0.5)
 
-    help_text = "q quit   m mode   s shot   h hud   +/- confidence"
+    help_text = "q quit   m mode   s shot   h hud   f flip   r remote   +/- conf"
     draw_text(frame, help_text, (18, height - 18), scale=0.48, color=(220, 230, 235))
 
     if screenshot_message:
@@ -172,4 +177,3 @@ def draw_text(
 
 def color_for_label(label: str) -> tuple[int, int, int]:
     return PALETTE[sum(ord(char) for char in label) % len(PALETTE)]
-

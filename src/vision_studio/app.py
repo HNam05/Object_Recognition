@@ -7,7 +7,7 @@ from time import monotonic
 
 from rich.console import Console
 
-from .config import CONFIDENCE_STEP, VisionConfig, clamp_confidence
+from .config import CONFIDENCE_STEP, VisionConfig, clamp_confidence, normalize_label_filter
 from .detectors import DependencyError, HandDetector, ModelLoadError, ObjectDetector
 from .drawing import draw_detections, draw_hands, draw_hud
 from .fps import FpsMeter
@@ -28,6 +28,7 @@ class VisionStudioApp:
         self.hud_enabled = True
         self._object_detector: ObjectDetector | None = None
         self._hand_detector: HandDetector | None = None
+        self._hand_tracking_error: str | None = None
         self._object_tracker = CentroidTracker()
         self._hand_tracker = HandTrailTracker()
 
@@ -64,6 +65,8 @@ class VisionStudioApp:
                     ok, frame = capture.read()
                     if not ok or frame is None:
                         raise CameraOpenError("The webcam opened but did not return frames.")
+                    if self.config.mirror:
+                        frame = cv2.flip(frame, 1)
 
                     object_counts: Counter[str] = Counter()
                     hand_count = 0
@@ -75,7 +78,25 @@ class VisionStudioApp:
                         object_counts = draw_detections(frame, tracked_detections)
 
                     if mode in {VisionMode.HANDS, VisionMode.FUSION}:
-                        hands = self._hand_tracker.update(self._ensure_hand_detector().detect(frame))
+                        if self._hand_tracking_error is not None:
+                            if mode is VisionMode.HANDS:
+                                raise DependencyError(self._hand_tracking_error)
+                            hands = []
+                        else:
+                            try:
+                                hands = self._hand_tracker.update(self._ensure_hand_detector().detect(frame))
+                            except DependencyError as exc:
+                                if mode is VisionMode.HANDS:
+                                    raise
+                                self._disable_hand_tracking(exc)
+                                hands = []
+                            except SecurityError:
+                                raise
+                            except Exception as exc:
+                                if mode is VisionMode.HANDS:
+                                    raise DependencyError("Hand tracking failed during runtime.") from exc
+                                self._disable_hand_tracking(DependencyError("Hand tracking failed during runtime."))
+                                hands = []
                         hand_count = len(hands)
                         draw_hands(frame, hands)
 
@@ -93,6 +114,8 @@ class VisionStudioApp:
                         object_counts=object_counts,
                         hand_count=hand_count,
                         hud_enabled=self.hud_enabled,
+                        mirror_enabled=self.config.mirror,
+                        ignored_labels=self.config.ignored_labels,
                         screenshot_message=screenshot_message,
                         low_fps=low_fps,
                     )
@@ -102,9 +125,16 @@ class VisionStudioApp:
                     if key in (ord("q"), 27):
                         break
                     if key == ord("m"):
-                        self._set_mode(cycle_mode(self.config.mode))
+                        try:
+                            self._set_mode(cycle_mode(self.config.mode))
+                        except (DependencyError, ModelLoadError, SecurityError) as exc:
+                            self.console.print(f"[yellow]Could not switch mode:[/] {exc}")
                     elif key == ord("h"):
                         self.hud_enabled = not self.hud_enabled
+                    elif key == ord("f"):
+                        self._toggle_mirror()
+                    elif key == ord("r"):
+                        self._toggle_ignored_label("remote")
                     elif key == ord("s"):
                         path = save_screenshot(frame, self.config.outputs_dir, self.config.workspace_root)
                         screenshot_message = f"saved {path.name}"
@@ -134,6 +164,7 @@ class VisionStudioApp:
                     self.config.model,
                     self.config.confidence,
                     model_sha256=self.config.model_sha256,
+                    ignored_labels=self.config.ignored_labels,
                     outputs_dir=self.config.outputs_dir,
                     workspace_root=self.config.workspace_root,
                 )
@@ -145,12 +176,26 @@ class VisionStudioApp:
         return self._object_detector
 
     def _ensure_hand_detector(self) -> HandDetector:
+        if self._hand_tracking_error is not None:
+            raise DependencyError(self._hand_tracking_error)
         if self._hand_detector is None:
             self.console.print("[cyan]Starting MediaPipe hand tracker[/]...")
-            self._hand_detector = HandDetector()
+            self._hand_detector = HandDetector(
+                outputs_dir=self.config.outputs_dir,
+                workspace_root=self.config.workspace_root,
+            )
         return self._hand_detector
 
+    def _disable_hand_tracking(self, exc: DependencyError) -> None:
+        self._hand_tracking_error = str(exc)
+        self.console.print(
+            "[yellow]Hand tracking unavailable; continuing fusion with object detection only.[/] "
+            f"{self._hand_tracking_error}"
+        )
+
     def _set_mode(self, mode: VisionMode) -> None:
+        if mode in {VisionMode.OBJECTS, VisionMode.FUSION}:
+            self._ensure_object_detector()
         self.config = replace(self.config, mode=mode)
         self.console.print(f"[bold]Mode:[/] {mode.value}")
 
@@ -160,3 +205,28 @@ class VisionStudioApp:
         if self._object_detector is not None:
             self._object_detector.set_confidence(confidence)
         self.console.print(f"[bold]Confidence:[/] {confidence:.0%}")
+
+    def _toggle_mirror(self) -> None:
+        self.config = replace(self.config, mirror=not self.config.mirror)
+        self._object_tracker.reset()
+        self._hand_tracker.reset()
+        state = "on" if self.config.mirror else "off"
+        self.console.print(f"[bold]Mirror:[/] {state}")
+
+    def _toggle_ignored_label(self, label: str) -> None:
+        normalized = normalize_label_filter(label)
+        if not normalized:
+            return
+        label_name = normalized[0]
+        labels = list(self.config.ignored_labels)
+        if label_name in labels:
+            labels.remove(label_name)
+            action = "showing"
+        else:
+            labels.append(label_name)
+            action = "suppressing"
+
+        self.config = replace(self.config, ignored_labels=tuple(labels))
+        if self._object_detector is not None:
+            self._object_detector.set_ignored_labels(self.config.ignored_labels)
+        self.console.print(f"[bold]Object filter:[/] {action} {label_name}")

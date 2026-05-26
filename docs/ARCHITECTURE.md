@@ -8,15 +8,18 @@ The app enables the Python network guard before importing runtime vision librari
 
 ## Vision Modes
 
-`objects` loads a verified local YOLO `.pt` model from `models/`, runs CPU inference, and draws boxes, labels, counts, and tracking trails.
+`objects` loads a verified local YOLO `.pt` model from `models/`, runs CPU inference, filters ignored labels such as the noisy default `remote`, and draws boxes, labels, counts, and tracking trails.
 
-`hands` uses MediaPipe hand landmarks and fingertip trails. It does not require a YOLO model.
+`hands` uses the pinned MediaPipe legacy hands backend, draws 21-point landmarks, and keeps fingertip trails. It does not require a YOLO model or a separate `.task` model file.
 
-`fusion` combines object detection and hand landmarks.
+`fusion` combines object detection and hand landmarks when the locked MediaPipe backend is available. If hand tracking is unavailable, it continues locally with object detection only and prints a warning.
 
 ## Outputs
 
 Runtime config files are kept under `outputs/runtime/`. Screenshots are saved under `outputs/screenshots/` only after the user presses `s`.
+
+The optional mirror mode flips each frame immediately after capture. Detection,
+hand tracking, display, and manual screenshots all use the same displayed frame.
 
 ## Cleanup
 

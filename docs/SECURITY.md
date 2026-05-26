@@ -26,12 +26,14 @@ models/yolo26n.pt --model-sha256 <64 hex chars>
 
 Rejected forms include remote URLs, bare model names such as `yolo26n.pt`, path traversal, non-`.pt` files, and files outside `models/`.
 
+Hand tracking intentionally uses the pinned `mediapipe==0.10.21` legacy hands backend from the locked environment and does not load a separate MediaPipe `.task` model at runtime. A local audit found that the newer MediaPipe Tasks wheel attempted native Clearcut telemetry during task-model loading. Do not switch this project to MediaPipe Tasks or `.task` models without a new security review and an operating-system-level network control story.
+
 ## Webcam Privacy
 
-Frames stay in memory unless the user presses `s`. Screenshots are written only under `outputs/screenshots/`. Do not add automatic recording, frame upload, or persistent frame logging.
+Frames stay in memory unless the user presses `s`. Screenshots are written only under `outputs/screenshots/` and contain the displayed annotated frame, including visible boxes, hand landmarks, trails, and HUD text. Do not add automatic recording, frame upload, or persistent frame logging.
 
 Output paths must stay under `outputs/` and must not contain `..` path traversal segments, even when they would resolve back into the output directory.
 
 ## Known Limits
 
-The Python network guard blocks Python socket connections, but it is not an operating-system firewall. Keep Windows firewall and camera permissions configured normally.
+The Python network guard blocks Python socket connections, but it is not an operating-system firewall and cannot fully police native extension code. This is why dependency versions are pinned and why MediaPipe Tasks is not used by default. Keep Windows firewall and camera permissions configured normally.

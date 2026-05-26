@@ -4,6 +4,10 @@ A CPU-friendly computer vision playground for a laptop webcam. It combines
 OpenCV video capture, Ultralytics YOLO object detection, MediaPipe hand
 landmarks, tracking trails, screenshots, and a live HUD.
 
+
+
+
+
 ## Setup
 
 This repository uses `uv` so the runtime stays isolated from your system
@@ -28,10 +32,21 @@ models/yolo26n.pt.sha256
 The sidecar must contain the expected 64-character SHA-256 digest. Treat `.pt`
 files as trusted code artifacts, not harmless media files.
 
+Hand tracking uses the locked `mediapipe==0.10.21` legacy hands backend. Do not
+upgrade MediaPipe casually: a local audit found the newer Tasks wheel attempted
+native Clearcut telemetry during task-model loading, which does not meet this
+project's strict local-only runtime policy.
+
 ## Run
 
 ```powershell
 uv run --locked vision-studio --camera 0 --width 1280 --height 720 --mode fusion --model models/yolo26n.pt
+```
+
+For hand tracking only, no YOLO model is needed:
+
+```powershell
+uv run --locked vision-studio --camera 0 --width 1280 --height 720 --mode hands
 ```
 
 Useful options:
@@ -40,11 +55,17 @@ Useful options:
 --camera INT
 --model TEXT
 --model-sha256 TEXT
+--ignore-labels TEXT
+--mirror / --no-mirror
 --mode objects|hands|fusion
 --confidence FLOAT
 --width INT
 --height INT
 ```
+
+`remote` is suppressed by default because the small CPU YOLO model commonly
+mistakes rectangular objects for remotes. Use `--ignore-labels ""` to show every
+YOLO label, or press `r` while running to toggle the remote filter.
 
 Keyboard controls:
 
@@ -53,6 +74,8 @@ q      quit
 m      cycle objects / hands / fusion
 s      save screenshot to outputs/screenshots/
 h      toggle HUD
+f      toggle mirrored/selfie view
+r      toggle remote false-positive filter
 + / -  adjust YOLO confidence
 ```
 

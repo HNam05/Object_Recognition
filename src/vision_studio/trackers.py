@@ -50,6 +50,10 @@ class CentroidTracker:
 
         return tracked
 
+    def reset(self) -> None:
+        self._next_id = 1
+        self._objects.clear()
+
     def _best_match(self, detection: Detection, used: set[int]) -> int | None:
         best_id: int | None = None
         best_distance = self.max_distance
@@ -84,3 +88,5 @@ class HandTrailTracker:
                 del self._trails[key]
         return tracked
 
+    def reset(self) -> None:
+        self._trails.clear()

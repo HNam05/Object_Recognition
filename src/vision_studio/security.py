@@ -45,29 +45,60 @@ def resolve_outputs_dir(path: Path | str, workspace_root: Path | None = None) ->
     return resolved
 
 
+def resolve_output_child_dir(root: Path | str, child: Path | str, workspace_root: Path | None = None) -> Path:
+    output_root = resolve_outputs_dir(root, workspace_root)
+    child_path = Path(child)
+    if child_path.is_absolute():
+        raise SecurityError("output child paths must be relative")
+    _reject_path_traversal(child_path, "output child")
+    resolved = (output_root / child_path).resolve()
+    if not _is_relative_to(resolved, output_root):
+        raise SecurityError(f"output child directories must stay under {output_root}")
+    return resolved
+
+
+def ensure_output_child_dir(root: Path | str, child: Path | str, workspace_root: Path | None = None) -> Path:
+    directory = resolve_output_child_dir(root, child, workspace_root)
+    directory.mkdir(parents=True, exist_ok=True)
+    resolved = directory.resolve()
+    output_root = resolve_outputs_dir(root, workspace_root)
+    if not _is_relative_to(resolved, output_root):
+        raise SecurityError(f"output child directories must stay under {output_root}")
+    return resolved
+
+
 def validate_model_reference(model: str | Path) -> str:
+    return validate_artifact_reference(model, allowed_suffixes=(".pt",), label="model")
+
+
+def validate_artifact_reference(model: str | Path, *, allowed_suffixes: tuple[str, ...], label: str) -> str:
     raw = str(model).strip()
     if not raw:
-        raise SecurityError("model must not be empty")
+        raise SecurityError(f"{label} must not be empty")
     lowered = raw.lower()
     if any(marker in lowered for marker in REMOTE_MARKERS):
-        raise SecurityError("remote model references are not allowed in strict offline mode")
+        raise SecurityError(f"remote {label} references are not allowed in strict offline mode")
 
     path = Path(raw)
-    _reject_path_traversal(path, "model")
+    _reject_path_traversal(path, label)
     if path.name == raw and path.parent == Path("."):
-        raise SecurityError(f"model must be a local path under {MODELS_DIR}/, not a bare model name")
-    if path.suffix.lower() != ".pt":
-        raise SecurityError("only local .pt model files are allowed")
+        raise SecurityError(f"{label} must be a local path under {MODELS_DIR}/, not a bare file name")
+    if path.suffix.lower() not in allowed_suffixes:
+        allowed = ", ".join(allowed_suffixes)
+        raise SecurityError(f"only local {allowed} {label} files are allowed")
     return raw
 
 
 def resolve_model_path(model: str | Path, workspace_root: Path | None = None) -> Path:
     raw = validate_model_reference(model)
+    return resolve_models_artifact_path(raw, workspace_root)
+
+
+def resolve_models_artifact_path(model: str | Path, workspace_root: Path | None = None) -> Path:
     workspace = project_root(workspace_root)
     models_root = (workspace / MODELS_DIR).resolve()
     _ensure_trusted_root(models_root, workspace, "models")
-    candidate = Path(raw)
+    candidate = Path(model)
     resolved = candidate.resolve() if candidate.is_absolute() else (workspace / candidate).resolve()
     if not _is_relative_to(resolved, models_root):
         raise SecurityError(f"model files must stay under {models_root}")
