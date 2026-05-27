@@ -19,7 +19,7 @@ Use `uv.lock` for reproducible installs:
 ```powershell
 uv sync --locked
 uv sync --locked --extra dev
-uv run --locked python -m pytest
+uv run --locked --offline --no-sync python -m pytest
 ```
 
 Use the first command for runtime-only setup. Use the second command only when

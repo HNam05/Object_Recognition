@@ -1,0 +1,1019 @@
+{
+  "source_files": {
+    "fruits": "/mnt/data/Fruits.png",
+    "slices": "/mnt/data/Slices.png",
+    "palette_fruits": "/mnt/data/Pallete-Fruits.png",
+    "palette_slices": "/mnt/data/Pallete-Slices.png"
+  },
+  "output_size_game_ready": "128x128 PNG with transparent background",
+  "items": [
+    {
+      "sheet": "fruits",
+      "index": 1,
+      "fruit": "apple",
+      "state": "whole",
+      "bbox": [
+        2,
+        1,
+        28,
+        31
+      ],
+      "row": 1,
+      "col": 1,
+      "native_square_path": "native_square/whole_fruits/01_apple_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/01_apple_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 2,
+      "fruit": "pear",
+      "state": "whole",
+      "bbox": [
+        36,
+        0,
+        24,
+        32
+      ],
+      "row": 1,
+      "col": 2,
+      "native_square_path": "native_square/whole_fruits/02_pear_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/02_pear_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 3,
+      "fruit": "lemon",
+      "state": "whole",
+      "bbox": [
+        68,
+        6,
+        23,
+        23
+      ],
+      "row": 1,
+      "col": 3,
+      "native_square_path": "native_square/whole_fruits/03_lemon_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/03_lemon_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 4,
+      "fruit": "orange",
+      "state": "whole",
+      "bbox": [
+        100,
+        5,
+        26,
+        25
+      ],
+      "row": 1,
+      "col": 4,
+      "native_square_path": "native_square/whole_fruits/04_orange_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/04_orange_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 5,
+      "fruit": "plum",
+      "state": "whole",
+      "bbox": [
+        7,
+        34,
+        22,
+        30
+      ],
+      "row": 2,
+      "col": 1,
+      "native_square_path": "native_square/whole_fruits/05_plum_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/05_plum_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 6,
+      "fruit": "kiwi",
+      "state": "whole",
+      "bbox": [
+        38,
+        38,
+        22,
+        22
+      ],
+      "row": 2,
+      "col": 2,
+      "native_square_path": "native_square/whole_fruits/06_kiwi_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/06_kiwi_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 7,
+      "fruit": "pomegranate",
+      "state": "whole",
+      "bbox": [
+        68,
+        35,
+        25,
+        26
+      ],
+      "row": 2,
+      "col": 3,
+      "native_square_path": "native_square/whole_fruits/07_pomegranate_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/07_pomegranate_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 8,
+      "fruit": "strawberry",
+      "state": "whole",
+      "bbox": [
+        103,
+        39,
+        19,
+        19
+      ],
+      "row": 2,
+      "col": 4,
+      "native_square_path": "native_square/whole_fruits/08_strawberry_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/08_strawberry_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 9,
+      "fruit": "grapes",
+      "state": "whole",
+      "bbox": [
+        4,
+        66,
+        25,
+        29
+      ],
+      "row": 3,
+      "col": 1,
+      "native_square_path": "native_square/whole_fruits/09_grapes_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/09_grapes_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 10,
+      "fruit": "cherries",
+      "state": "whole",
+      "bbox": [
+        34,
+        65,
+        27,
+        30
+      ],
+      "row": 3,
+      "col": 2,
+      "native_square_path": "native_square/whole_fruits/10_cherries_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/10_cherries_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 11,
+      "fruit": "peach",
+      "state": "whole",
+      "bbox": [
+        68,
+        68,
+        27,
+        24
+      ],
+      "row": 3,
+      "col": 3,
+      "native_square_path": "native_square/whole_fruits/11_peach_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/11_peach_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 12,
+      "fruit": "raspberry",
+      "state": "whole",
+      "bbox": [
+        106,
+        74,
+        14,
+        14
+      ],
+      "row": 3,
+      "col": 4,
+      "native_square_path": "native_square/whole_fruits/12_raspberry_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/12_raspberry_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 13,
+      "fruit": "watermelon",
+      "state": "whole",
+      "bbox": [
+        11,
+        108,
+        46,
+        43
+      ],
+      "row": 4,
+      "col": 1,
+      "native_square_path": "native_square/whole_fruits/13_watermelon_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/13_watermelon_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 14,
+      "fruit": "melon",
+      "state": "whole",
+      "bbox": [
+        76,
+        103,
+        36,
+        46
+      ],
+      "row": 4,
+      "col": 2,
+      "native_square_path": "native_square/whole_fruits/14_melon_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/14_melon_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 15,
+      "fruit": "pineapple",
+      "state": "whole",
+      "bbox": [
+        21,
+        165,
+        23,
+        51
+      ],
+      "row": 5,
+      "col": 1,
+      "native_square_path": "native_square/whole_fruits/15_pineapple_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/15_pineapple_whole.png"
+    },
+    {
+      "sheet": "fruits",
+      "index": 16,
+      "fruit": "banana",
+      "state": "whole",
+      "bbox": [
+        72,
+        171,
+        35,
+        38
+      ],
+      "row": 5,
+      "col": 2,
+      "native_square_path": "native_square/whole_fruits/16_banana_whole.png",
+      "game_ready_128_path": "game_ready_128/whole_fruits/16_banana_whole.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 1,
+      "fruit_guess": "apple",
+      "variant_guess": "apple_half_left",
+      "bbox": [
+        2,
+        1,
+        28,
+        30
+      ],
+      "row": 1,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/01_r01c01_apple_half_left.png",
+      "game_ready_128_path": "game_ready_128/slices_all/01_r01c01_apple_half_left.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 2,
+      "fruit_guess": "apple",
+      "variant_guess": "apple_half_right",
+      "bbox": [
+        34,
+        6,
+        28,
+        25
+      ],
+      "row": 1,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/02_r01c02_apple_half_right.png",
+      "game_ready_128_path": "game_ready_128/slices_all/02_r01c02_apple_half_right.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 3,
+      "fruit_guess": "apple",
+      "variant_guess": "apple_wedge_left",
+      "bbox": [
+        68,
+        6,
+        23,
+        23
+      ],
+      "row": 1,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/03_r01c03_apple_wedge_left.png",
+      "game_ready_128_path": "game_ready_128/slices_all/03_r01c03_apple_wedge_left.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 4,
+      "fruit_guess": "apple",
+      "variant_guess": "apple_wedge_right",
+      "bbox": [
+        101,
+        6,
+        22,
+        22
+      ],
+      "row": 1,
+      "col": 4,
+      "native_square_path": "native_square/slices_all/04_r01c04_apple_wedge_right.png",
+      "game_ready_128_path": "game_ready_128/slices_all/04_r01c04_apple_wedge_right.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 5,
+      "fruit_guess": "pear",
+      "variant_guess": "pear_half_left",
+      "bbox": [
+        4,
+        32,
+        24,
+        32
+      ],
+      "row": 2,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/05_r02c01_pear_half_left.png",
+      "game_ready_128_path": "game_ready_128/slices_all/05_r02c01_pear_half_left.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 6,
+      "fruit_guess": "pear",
+      "variant_guess": "pear_half_right",
+      "bbox": [
+        36,
+        38,
+        24,
+        26
+      ],
+      "row": 2,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/06_r02c02_pear_half_right.png",
+      "game_ready_128_path": "game_ready_128/slices_all/06_r02c02_pear_half_right.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 7,
+      "fruit_guess": "pear",
+      "variant_guess": "pear_side_left",
+      "bbox": [
+        76,
+        36,
+        11,
+        26
+      ],
+      "row": 2,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/07_r02c03_pear_side_left.png",
+      "game_ready_128_path": "game_ready_128/slices_all/07_r02c03_pear_side_left.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 8,
+      "fruit_guess": "pear",
+      "variant_guess": "pear_side_right",
+      "bbox": [
+        108,
+        35,
+        11,
+        26
+      ],
+      "row": 2,
+      "col": 4,
+      "native_square_path": "native_square/slices_all/08_r02c04_pear_side_right.png",
+      "game_ready_128_path": "game_ready_128/slices_all/08_r02c04_pear_side_right.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 9,
+      "fruit_guess": "lemon",
+      "variant_guess": "lemon_or_lime_slice",
+      "bbox": [
+        5,
+        70,
+        22,
+        22
+      ],
+      "row": 3,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/09_r03c01_lemon_or_lime_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/09_r03c01_lemon_or_lime_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 10,
+      "fruit_guess": "lemon",
+      "variant_guess": "lemon_or_lime_wedge",
+      "bbox": [
+        38,
+        72,
+        18,
+        19
+      ],
+      "row": 3,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/10_r03c02_lemon_or_lime_wedge.png",
+      "game_ready_128_path": "game_ready_128/slices_all/10_r03c02_lemon_or_lime_wedge.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 11,
+      "fruit_guess": "orange",
+      "variant_guess": "orange_slice",
+      "bbox": [
+        68,
+        68,
+        26,
+        25
+      ],
+      "row": 3,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/11_r03c03_orange_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/11_r03c03_orange_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 12,
+      "fruit_guess": "orange",
+      "variant_guess": "orange_wedge",
+      "bbox": [
+        100,
+        67,
+        21,
+        24
+      ],
+      "row": 3,
+      "col": 4,
+      "native_square_path": "native_square/slices_all/12_r03c04_orange_wedge.png",
+      "game_ready_128_path": "game_ready_128/slices_all/12_r03c04_orange_wedge.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 13,
+      "fruit_guess": "unknown",
+      "variant_guess": "orange_or_mango_piece",
+      "bbox": [
+        8,
+        105,
+        14,
+        14
+      ],
+      "row": 4,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/13_r04c01_orange_or_mango_piece.png",
+      "game_ready_128_path": "game_ready_128/slices_all/13_r04c01_orange_or_mango_piece.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 14,
+      "fruit_guess": "kiwi",
+      "variant_guess": "kiwi_round_slice",
+      "bbox": [
+        40,
+        103,
+        14,
+        17
+      ],
+      "row": 4,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/14_r04c02_kiwi_round_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/14_r04c02_kiwi_round_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 15,
+      "fruit_guess": "banana",
+      "variant_guess": "banana_small_slice",
+      "bbox": [
+        77,
+        104,
+        8,
+        16
+      ],
+      "row": 4,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/15_r04c03_banana_small_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/15_r04c03_banana_small_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 16,
+      "fruit_guess": "kiwi",
+      "variant_guess": "kiwi_horizontal_slice",
+      "bbox": [
+        103,
+        103,
+        18,
+        18
+      ],
+      "row": 4,
+      "col": 4,
+      "native_square_path": "native_square/slices_all/16_r04c04_kiwi_horizontal_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/16_r04c04_kiwi_horizontal_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 17,
+      "fruit_guess": "green_fruit",
+      "variant_guess": "green_wedge",
+      "bbox": [
+        11,
+        135,
+        12,
+        17
+      ],
+      "row": 5,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/17_r05c01_green_wedge.png",
+      "game_ready_128_path": "game_ready_128/slices_all/17_r05c01_green_wedge.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 18,
+      "fruit_guess": "pomegranate",
+      "variant_guess": "pomegranate_half",
+      "bbox": [
+        35,
+        131,
+        25,
+        26
+      ],
+      "row": 5,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/18_r05c02_pomegranate_half.png",
+      "game_ready_128_path": "game_ready_128/slices_all/18_r05c02_pomegranate_half.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 19,
+      "fruit_guess": "pomegranate",
+      "variant_guess": "pomegranate_wedge",
+      "bbox": [
+        71,
+        133,
+        16,
+        22
+      ],
+      "row": 5,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/19_r05c03_pomegranate_wedge.png",
+      "game_ready_128_path": "game_ready_128/slices_all/19_r05c03_pomegranate_wedge.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 20,
+      "fruit_guess": "strawberry",
+      "variant_guess": "strawberry_half",
+      "bbox": [
+        104,
+        133,
+        20,
+        19
+      ],
+      "row": 5,
+      "col": 4,
+      "native_square_path": "native_square/slices_all/20_r05c04_strawberry_half.png",
+      "game_ready_128_path": "game_ready_128/slices_all/20_r05c04_strawberry_half.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 21,
+      "fruit_guess": "strawberry",
+      "variant_guess": "strawberry_slice",
+      "bbox": [
+        10,
+        171,
+        14,
+        12
+      ],
+      "row": 6,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/21_r06c01_strawberry_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/21_r06c01_strawberry_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 22,
+      "fruit_guess": "grapes",
+      "variant_guess": "grapes_piece_01",
+      "bbox": [
+        42,
+        170,
+        13,
+        10
+      ],
+      "row": 6,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/22_r06c02_grapes_piece_01.png",
+      "game_ready_128_path": "game_ready_128/slices_all/22_r06c02_grapes_piece_01.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 23,
+      "fruit_guess": "grapes",
+      "variant_guess": "grapes_piece_02",
+      "bbox": [
+        71,
+        170,
+        19,
+        16
+      ],
+      "row": 6,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/23_r06c03_grapes_piece_02.png",
+      "game_ready_128_path": "game_ready_128/slices_all/23_r06c03_grapes_piece_02.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 24,
+      "fruit_guess": "plum",
+      "variant_guess": "plum_round_slice",
+      "bbox": [
+        106,
+        170,
+        15,
+        13
+      ],
+      "row": 6,
+      "col": 4,
+      "native_square_path": "native_square/slices_all/24_r06c04_plum_round_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/24_r06c04_plum_round_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 25,
+      "fruit_guess": "plum",
+      "variant_guess": "plum_small_slice",
+      "bbox": [
+        12,
+        202,
+        8,
+        13
+      ],
+      "row": 7,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/25_r07c01_plum_small_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/25_r07c01_plum_small_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 26,
+      "fruit_guess": "peach",
+      "variant_guess": "peach_half",
+      "bbox": [
+        37,
+        199,
+        22,
+        19
+      ],
+      "row": 7,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/26_r07c02_peach_half.png",
+      "game_ready_128_path": "game_ready_128/slices_all/26_r07c02_peach_half.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 27,
+      "fruit_guess": "banana",
+      "variant_guess": "banana_slice",
+      "bbox": [
+        74,
+        199,
+        13,
+        19
+      ],
+      "row": 7,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/27_r07c03_banana_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/27_r07c03_banana_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 28,
+      "fruit_guess": "raspberry",
+      "variant_guess": "raspberry",
+      "bbox": [
+        105,
+        201,
+        14,
+        14
+      ],
+      "row": 7,
+      "col": 4,
+      "native_square_path": "native_square/slices_all/28_r07c04_raspberry.png",
+      "game_ready_128_path": "game_ready_128/slices_all/28_r07c04_raspberry.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 29,
+      "fruit_guess": "cherry",
+      "variant_guess": "cherry_piece",
+      "bbox": [
+        9,
+        234,
+        12,
+        10
+      ],
+      "row": 8,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/29_r08c01_cherry_piece.png",
+      "game_ready_128_path": "game_ready_128/slices_all/29_r08c01_cherry_piece.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 30,
+      "fruit_guess": "banana",
+      "variant_guess": "banana_peel_and_flesh",
+      "bbox": [
+        34,
+        228,
+        29,
+        23
+      ],
+      "row": 8,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/30_r08c02_banana_peel_and_flesh.png",
+      "game_ready_128_path": "game_ready_128/slices_all/30_r08c02_banana_peel_and_flesh.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 31,
+      "fruit_guess": "banana",
+      "variant_guess": "banana_chunk",
+      "bbox": [
+        73,
+        232,
+        16,
+        15
+      ],
+      "row": 8,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/31_r08c03_banana_chunk.png",
+      "game_ready_128_path": "game_ready_128/slices_all/31_r08c03_banana_chunk.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 32,
+      "fruit_guess": "unknown",
+      "variant_guess": "small_round_piece",
+      "bbox": [
+        107,
+        236,
+        9,
+        8
+      ],
+      "row": 8,
+      "col": 4,
+      "native_square_path": "native_square/slices_all/32_r08c04_small_round_piece.png",
+      "game_ready_128_path": "game_ready_128/slices_all/32_r08c04_small_round_piece.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 33,
+      "fruit_guess": "watermelon",
+      "variant_guess": "watermelon_wedge_large",
+      "bbox": [
+        11,
+        268,
+        44,
+        42
+      ],
+      "row": 9,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/33_r09c01_watermelon_wedge_large.png",
+      "game_ready_128_path": "game_ready_128/slices_all/33_r09c01_watermelon_wedge_large.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 34,
+      "fruit_guess": "watermelon",
+      "variant_guess": "watermelon_round_slice",
+      "bbox": [
+        72,
+        259,
+        39,
+        26
+      ],
+      "row": 9,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/34_r09c02_watermelon_round_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/34_r09c02_watermelon_round_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 35,
+      "fruit_guess": "watermelon",
+      "variant_guess": "watermelon_triangle_01",
+      "bbox": [
+        71,
+        295,
+        16,
+        17
+      ],
+      "row": 10,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/35_r10c01_watermelon_triangle_01.png",
+      "game_ready_128_path": "game_ready_128/slices_all/35_r10c01_watermelon_triangle_01.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 36,
+      "fruit_guess": "watermelon",
+      "variant_guess": "watermelon_triangle_02",
+      "bbox": [
+        106,
+        296,
+        11,
+        14
+      ],
+      "row": 10,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/36_r10c02_watermelon_triangle_02.png",
+      "game_ready_128_path": "game_ready_128/slices_all/36_r10c02_watermelon_triangle_02.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 37,
+      "fruit_guess": "melon",
+      "variant_guess": "melon_wedge_large",
+      "bbox": [
+        3,
+        326,
+        28,
+        19
+      ],
+      "row": 11,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/37_r11c01_melon_wedge_large.png",
+      "game_ready_128_path": "game_ready_128/slices_all/37_r11c01_melon_wedge_large.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 38,
+      "fruit_guess": "watermelon",
+      "variant_guess": "watermelon_wedge_small",
+      "bbox": [
+        90,
+        330,
+        36,
+        14
+      ],
+      "row": 11,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/38_r11c02_watermelon_wedge_small.png",
+      "game_ready_128_path": "game_ready_128/slices_all/38_r11c02_watermelon_wedge_small.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 39,
+      "fruit_guess": "melon",
+      "variant_guess": "melon_cross_section",
+      "bbox": [
+        5,
+        362,
+        24,
+        13
+      ],
+      "row": 12,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/39_r12c01_melon_cross_section.png",
+      "game_ready_128_path": "game_ready_128/slices_all/39_r12c01_melon_cross_section.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 40,
+      "fruit_guess": "melon",
+      "variant_guess": "melon_rind_piece",
+      "bbox": [
+        45,
+        336,
+        36,
+        38
+      ],
+      "row": 12,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/40_r12c02_melon_rind_piece.png",
+      "game_ready_128_path": "game_ready_128/slices_all/40_r12c02_melon_rind_piece.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 41,
+      "fruit_guess": "melon",
+      "variant_guess": "melon_slice",
+      "bbox": [
+        107,
+        361,
+        10,
+        10
+      ],
+      "row": 12,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/41_r12c03_melon_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/41_r12c03_melon_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 42,
+      "fruit_guess": "pineapple",
+      "variant_guess": "pineapple_round_slice",
+      "bbox": [
+        6,
+        390,
+        23,
+        51
+      ],
+      "row": 13,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/42_r13c01_pineapple_round_slice.png",
+      "game_ready_128_path": "game_ready_128/slices_all/42_r13c01_pineapple_round_slice.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 43,
+      "fruit_guess": "pineapple",
+      "variant_guess": "pineapple_chunk",
+      "bbox": [
+        41,
+        391,
+        19,
+        19
+      ],
+      "row": 13,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/43_r13c02_pineapple_chunk.png",
+      "game_ready_128_path": "game_ready_128/slices_all/43_r13c02_pineapple_chunk.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 44,
+      "fruit_guess": "banana",
+      "variant_guess": "banana_yellow",
+      "bbox": [
+        71,
+        396,
+        13,
+        10
+      ],
+      "row": 13,
+      "col": 3,
+      "native_square_path": "native_square/slices_all/44_r13c03_banana_yellow.png",
+      "game_ready_128_path": "game_ready_128/slices_all/44_r13c03_banana_yellow.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 45,
+      "fruit_guess": "pineapple",
+      "variant_guess": "pineapple_half",
+      "bbox": [
+        98,
+        388,
+        28,
+        21
+      ],
+      "row": 13,
+      "col": 4,
+      "native_square_path": "native_square/slices_all/45_r13c04_pineapple_half.png",
+      "game_ready_128_path": "game_ready_128/slices_all/45_r13c04_pineapple_half.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 46,
+      "fruit_guess": "banana",
+      "variant_guess": "banana_green",
+      "bbox": [
+        40,
+        432,
+        19,
+        9
+      ],
+      "row": 14,
+      "col": 1,
+      "native_square_path": "native_square/slices_all/46_r14c01_banana_green.png",
+      "game_ready_128_path": "game_ready_128/slices_all/46_r14c01_banana_green.png"
+    },
+    {
+      "sheet": "slices",
+      "index": 47,
+      "fruit_guess": "pineapple",
+      "variant_guess": "pineapple_small_piece",
+      "bbox": [
+        98,
+        420,
+        28,
+        21
+      ],
+      "row": 14,
+      "col": 2,
+      "native_square_path": "native_square/slices_all/47_r14c02_pineapple_small_piece.png",
+      "game_ready_128_path": "game_ready_128/slices_all/47_r14c02_pineapple_small_piece.png"
+    }
+  ]
+}

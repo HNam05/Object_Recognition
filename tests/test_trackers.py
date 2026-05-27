@@ -2,7 +2,7 @@ from vision_studio.detectors import Detection, HandObservation
 from vision_studio.trackers import CentroidTracker, HandTrailTracker
 
 
-def test_centroid_tracker_reset_clears_object_trails_and_ids() -> None:
+def test_centroid_tracker_reset_clears_object_ids() -> None:
     tracker = CentroidTracker()
 
     first = tracker.update([Detection((0, 0, 10, 10), "person", 0.9)])[0]
@@ -11,7 +11,7 @@ def test_centroid_tracker_reset_clears_object_trails_and_ids() -> None:
 
     assert first.track_id == 1
     assert second.track_id == 1
-    assert second.trail == ((105, 105),)
+    assert not hasattr(second, "trail")
 
 
 def test_hand_trail_tracker_reset_clears_fingertip_trails() -> None:

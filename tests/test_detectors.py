@@ -4,10 +4,12 @@ import importlib.util
 import sys
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
-from vision_studio.detectors import DependencyError, HandDetector
+from vision_studio.detectors import DependencyError, Detection, HandDetector
 from vision_studio.detectors import ObjectDetector
+from vision_studio.detectors import _resize_for_hand_tracking
 
 
 class FakeYoloModel:
@@ -31,6 +33,7 @@ def test_object_detector_suppresses_ignored_labels() -> None:
     detector = ObjectDetector.__new__(ObjectDetector)
     detector.confidence = 0.35
     detector.ignored_labels = ("remote",)
+    detector.yolo_size = 416
     detector.model = FakeYoloModel()
     detector.names = {0: "remote", 1: "person"}
 
@@ -40,6 +43,20 @@ def test_object_detector_suppresses_ignored_labels() -> None:
     assert detector.model.last_kwargs["save"] is False
     assert detector.model.last_kwargs["show"] is False
     assert detector.model.last_kwargs["stream"] is False
+    assert detector.model.last_kwargs["imgsz"] == 416
+
+
+def test_object_detector_uses_configured_yolo_size() -> None:
+    detector = ObjectDetector.__new__(ObjectDetector)
+    detector.confidence = 0.35
+    detector.ignored_labels = ()
+    detector.yolo_size = 320
+    detector.model = FakeYoloModel()
+    detector.names = {0: "remote", 1: "person"}
+
+    detector.predict(SimpleNamespace())
+
+    assert detector.model.last_kwargs["imgsz"] == 320
 
 
 def test_object_detector_updates_ignored_labels() -> None:
@@ -48,6 +65,12 @@ def test_object_detector_updates_ignored_labels() -> None:
     ignored = detector.set_ignored_labels("remote, toothbrush")
 
     assert ignored == ("remote", "toothbrush")
+
+
+def test_detection_no_longer_exposes_object_trails() -> None:
+    tracked = Detection((0, 0, 10, 10), "person", 0.9, 1)
+
+    assert not hasattr(tracked, "trail")
 
 
 def test_hand_detector_reports_missing_legacy_mediapipe_api(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -82,3 +105,13 @@ def test_hand_detector_converts_legacy_landmarks() -> None:
     assert observations[0].label == "Right"
     assert observations[0].confidence == 0.91
     assert observations[0].landmarks == ((10, 10), (99, 0))
+
+
+def test_hand_tracking_frame_is_downscaled_for_speed() -> None:
+    cv2 = pytest.importorskip("cv2")
+    frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+
+    resized = _resize_for_hand_tracking(cv2, frame, 640)
+
+    assert resized.shape == (360, 640, 3)
+    assert _resize_for_hand_tracking(cv2, resized, 640) is resized

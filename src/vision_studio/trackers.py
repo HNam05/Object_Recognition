@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from math import hypot
 
 from .detectors import Detection, HandObservation
@@ -12,7 +12,6 @@ class _ObjectState:
     label: str
     center: tuple[int, int]
     missed: int = 0
-    trail: deque[tuple[int, int]] = field(default_factory=lambda: deque(maxlen=24))
 
 
 class CentroidTracker:
@@ -38,9 +37,8 @@ class CentroidTracker:
 
             state.center = detection.center
             state.missed = 0
-            state.trail.append(detection.center)
             matched_ids.add(track_id)
-            tracked.append(detection.with_tracking(track_id, state.trail))
+            tracked.append(detection.with_tracking(track_id))
 
         for track_id, state in list(self._objects.items()):
             if track_id not in matched_ids:

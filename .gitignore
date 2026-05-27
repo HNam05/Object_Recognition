@@ -36,6 +36,18 @@ datasets/
 *.jpeg
 *.png
 
+# Reviewed local Fruit Ninja sprites are intentionally tracked.
+!fruit_ninja_assets_split/
+!fruit_ninja_assets_split/fruit_ninja_assets_split/
+!fruit_ninja_assets_split/fruit_ninja_assets_split/game_ready_128/
+!fruit_ninja_assets_split/fruit_ninja_assets_split/game_ready_128/whole_fruits/
+!fruit_ninja_assets_split/fruit_ninja_assets_split/game_ready_128/whole_fruits/*.png
+!fruit_ninja_assets_split/fruit_ninja_assets_split/game_ready_128/slices_all/
+!fruit_ninja_assets_split/fruit_ninja_assets_split/game_ready_128/slices_all/*.png
+!fruit_ninja_assets_split/fruit_ninja_assets_split/game_ready_128/slices_by_fruit_guess/
+!fruit_ninja_assets_split/fruit_ninja_assets_split/game_ready_128/slices_by_fruit_guess/*/
+!fruit_ninja_assets_split/fruit_ninja_assets_split/game_ready_128/slices_by_fruit_guess/*/*.png
+
 # Local model artifacts. Keep models/README.md tracked.
 models/*.pt
 models/*.pt.sha256

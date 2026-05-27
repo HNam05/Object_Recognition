@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import socket
 import subprocess
@@ -13,6 +14,7 @@ from vision_studio.security import (
     SecurityError,
     block_network_connections,
     file_sha256,
+    resolve_outputs_dir,
     resolve_model_path,
     strict_offline_env,
     verify_trusted_model,
@@ -59,11 +61,13 @@ def test_verify_trusted_model_rejects_hash_mismatch(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "model",
     [
-        "https://example.com/yolo26n.pt",
-        "yolo26n.pt",
-        "../models/yolo26n.pt",
-        "models/../models/yolo26n.pt",
-        "models/yolo26n.onnx",
+        "https://example.com/yolo11n.pt",
+        "yolo11n.pt",
+        "../models/yolo11n.pt",
+        "models/../models/yolo11n.pt",
+        "models/yolo11n.onnx",
+        r"\\server\share\yolo11n.pt",
+        "//server/share/yolo11n.pt",
     ],
 )
 def test_rejects_untrusted_model_references(tmp_path: Path, model: str) -> None:
@@ -77,6 +81,11 @@ def test_rejects_model_path_outside_models(tmp_path: Path) -> None:
 
     with pytest.raises(SecurityError, match="models"):
         resolve_model_path(outside, workspace_root=tmp_path)
+
+
+def test_rejects_unc_outputs_before_resolution(tmp_path: Path) -> None:
+    with pytest.raises(SecurityError, match="UNC|network"):
+        resolve_outputs_dir(r"\\server\share\outputs", workspace_root=tmp_path)
 
 
 def test_rejects_linked_models_root_outside_workspace(tmp_path: Path) -> None:
@@ -135,6 +144,19 @@ def test_runtime_sets_strict_offline_environment(tmp_path: Path, monkeypatch: py
         assert os.environ[key] == value
     assert Path(os.environ["YOLO_CONFIG_DIR"]) == tmp_path / "outputs" / "runtime"
     assert Path(os.environ["MPLCONFIGDIR"]) == tmp_path / "outputs" / "runtime" / "matplotlib"
+
+
+def test_runtime_disables_ultralytics_online_integrations(tmp_path: Path) -> None:
+    configure_local_runtime_paths(tmp_path / "outputs", tmp_path)
+
+    settings_path = tmp_path / "outputs" / "runtime" / "Ultralytics" / "settings.json"
+    settings = json.loads(settings_path.read_text(encoding="utf-8"))
+
+    online_keys = ["sync", "clearml", "comet", "dvc", "hub", "mlflow", "neptune", "raytune", "tensorboard", "wandb"]
+    for key in online_keys:
+        assert settings[key] is False
+    assert settings["api_key"] == ""
+    assert settings["openai_api_key"] == ""
 
 
 def test_runtime_overrides_unsafe_environment_values(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -203,3 +225,12 @@ def test_network_guard_blocks_socket_connections() -> None:
 
         with pytest.raises(NetworkBlockedError):
             socket.socket().connect(("127.0.0.1", 9))
+
+
+def test_network_guard_blocks_name_resolution() -> None:
+    with block_network_connections():
+        with pytest.raises(NetworkBlockedError):
+            socket.getaddrinfo("example.com", 443)
+
+        with pytest.raises(NetworkBlockedError):
+            socket.gethostbyname("example.com")

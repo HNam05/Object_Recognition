@@ -4,9 +4,11 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Iterable
 
-from .config import DEFAULT_IGNORED_LABELS, DEFAULT_MODEL, clamp_confidence, normalize_label_filter
+from .config import DEFAULT_IGNORED_LABELS, DEFAULT_MODEL, DEFAULT_YOLO_SIZE, clamp_confidence, normalize_label_filter, validate_yolo_size
 from .runtime import configure_local_runtime_paths
 from .security import SecurityError, TrustedModel, block_network_connections, verify_trusted_model
+
+HAND_PROCESSING_MAX_WIDTH = 640
 
 
 class DependencyError(RuntimeError):
@@ -23,15 +25,14 @@ class Detection:
     label: str
     confidence: float
     track_id: int | None = None
-    trail: tuple[tuple[int, int], ...] = ()
 
     @property
     def center(self) -> tuple[int, int]:
         x1, y1, x2, y2 = self.box
         return ((x1 + x2) // 2, (y1 + y2) // 2)
 
-    def with_tracking(self, track_id: int, trail: Iterable[tuple[int, int]]) -> "Detection":
-        return replace(self, track_id=track_id, trail=tuple(trail))
+    def with_tracking(self, track_id: int) -> "Detection":
+        return replace(self, track_id=track_id)
 
 
 @dataclass(frozen=True)
@@ -59,11 +60,13 @@ class ObjectDetector:
         *,
         model_sha256: str | None = None,
         ignored_labels: Iterable[str] | str | None = DEFAULT_IGNORED_LABELS,
+        yolo_size: int = DEFAULT_YOLO_SIZE,
         outputs_dir: Path = Path("outputs"),
         workspace_root: Path | None = None,
     ) -> None:
         self.confidence = clamp_confidence(confidence)
         self.ignored_labels = normalize_label_filter(ignored_labels)
+        self.yolo_size = validate_yolo_size(yolo_size)
         self.trusted_model = verify_trusted_model(
             model_name,
             workspace_root=workspace_root,
@@ -94,12 +97,16 @@ class ObjectDetector:
         self.ignored_labels = normalize_label_filter(ignored_labels)
         return self.ignored_labels
 
+    def set_yolo_size(self, yolo_size: int) -> int:
+        self.yolo_size = validate_yolo_size(yolo_size)
+        return self.yolo_size
+
     def predict(self, frame) -> list[Detection]:
         with block_network_connections():
             results = self.model.predict(
                 frame,
                 conf=self.confidence,
-                imgsz=640,
+                imgsz=self.yolo_size,
                 device="cpu",
                 verbose=False,
                 save=False,
@@ -133,10 +140,12 @@ class HandDetector:
         self,
         max_num_hands: int = 2,
         *,
+        max_process_width: int = HAND_PROCESSING_MAX_WIDTH,
         outputs_dir: Path = Path("outputs"),
         workspace_root: Path | None = None,
     ) -> None:
         self._hands = None
+        self.max_process_width = max(1, int(max_process_width))
 
         configure_local_runtime_paths(outputs_dir, workspace_root)
         with block_network_connections():
@@ -171,7 +180,8 @@ class HandDetector:
             import cv2
 
             height, width = frame.shape[:2]
-            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            process_frame = _resize_for_hand_tracking(cv2, frame, self.max_process_width)
+            rgb = cv2.cvtColor(process_frame, cv2.COLOR_BGR2RGB)
             rgb.flags.writeable = False
             results = self._hands.process(rgb)
             return self._observations_from_legacy_result(results, width, height)
@@ -206,3 +216,12 @@ class HandDetector:
     def close(self) -> None:
         if self._hands is not None:
             self._hands.close()
+
+
+def _resize_for_hand_tracking(cv2, frame, max_width: int):
+    height, width = frame.shape[:2]
+    if width <= max_width:
+        return frame
+    scale = max_width / width
+    target_size = (max_width, max(1, int(round(height * scale))))
+    return cv2.resize(frame, target_size, interpolation=cv2.INTER_AREA)

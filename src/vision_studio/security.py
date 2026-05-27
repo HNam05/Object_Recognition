@@ -37,6 +37,7 @@ def resolve_outputs_dir(path: Path | str, workspace_root: Path | None = None) ->
     workspace = project_root(workspace_root)
     outputs_root = (workspace / OUTPUTS_DIR).resolve()
     _ensure_trusted_root(outputs_root, workspace, "outputs")
+    _reject_network_path(path, "outputs")
     candidate = Path(path)
     _reject_path_traversal(candidate, "outputs")
     resolved = candidate.resolve() if candidate.is_absolute() else (workspace / candidate).resolve()
@@ -47,6 +48,7 @@ def resolve_outputs_dir(path: Path | str, workspace_root: Path | None = None) ->
 
 def resolve_output_child_dir(root: Path | str, child: Path | str, workspace_root: Path | None = None) -> Path:
     output_root = resolve_outputs_dir(root, workspace_root)
+    _reject_network_path(child, "output child")
     child_path = Path(child)
     if child_path.is_absolute():
         raise SecurityError("output child paths must be relative")
@@ -78,6 +80,7 @@ def validate_artifact_reference(model: str | Path, *, allowed_suffixes: tuple[st
     lowered = raw.lower()
     if any(marker in lowered for marker in REMOTE_MARKERS):
         raise SecurityError(f"remote {label} references are not allowed in strict offline mode")
+    _reject_network_path(raw, label)
 
     path = Path(raw)
     _reject_path_traversal(path, label)
@@ -98,6 +101,7 @@ def resolve_models_artifact_path(model: str | Path, workspace_root: Path | None 
     workspace = project_root(workspace_root)
     models_root = (workspace / MODELS_DIR).resolve()
     _ensure_trusted_root(models_root, workspace, "models")
+    _reject_network_path(model, "model")
     candidate = Path(model)
     resolved = candidate.resolve() if candidate.is_absolute() else (workspace / candidate).resolve()
     if not _is_relative_to(resolved, models_root):
@@ -150,6 +154,12 @@ def file_sha256(path: Path) -> str:
 def block_network_connections() -> Iterator[None]:
     original_socket = socket.socket
     original_create_connection = socket.create_connection
+    original_getaddrinfo = socket.getaddrinfo
+    original_gethostbyname = socket.gethostbyname
+    original_gethostbyname_ex = socket.gethostbyname_ex
+    original_gethostbyaddr = socket.gethostbyaddr
+    original_getnameinfo = socket.getnameinfo
+    original_getfqdn = socket.getfqdn
 
     class GuardedSocket(original_socket):
         def connect(self, address):  # type: ignore[no-untyped-def]
@@ -161,13 +171,28 @@ def block_network_connections() -> Iterator[None]:
     def blocked_create_connection(address, *args, **kwargs):  # type: ignore[no-untyped-def]
         raise NetworkBlockedError(f"network connections are blocked in strict offline mode: {address!r}")
 
+    def blocked_name_resolution(address=None, *args, **kwargs):  # type: ignore[no-untyped-def]
+        raise NetworkBlockedError(f"network name resolution is blocked in strict offline mode: {address!r}")
+
     socket.socket = GuardedSocket
     socket.create_connection = blocked_create_connection
+    socket.getaddrinfo = blocked_name_resolution
+    socket.gethostbyname = blocked_name_resolution
+    socket.gethostbyname_ex = blocked_name_resolution
+    socket.gethostbyaddr = blocked_name_resolution
+    socket.getnameinfo = blocked_name_resolution
+    socket.getfqdn = blocked_name_resolution
     try:
         yield
     finally:
         socket.socket = original_socket
         socket.create_connection = original_create_connection
+        socket.getaddrinfo = original_getaddrinfo
+        socket.gethostbyname = original_gethostbyname
+        socket.gethostbyname_ex = original_gethostbyname_ex
+        socket.gethostbyaddr = original_gethostbyaddr
+        socket.getnameinfo = original_getnameinfo
+        socket.getfqdn = original_getfqdn
 
 
 def strict_offline_env() -> dict[str, str]:
@@ -195,6 +220,12 @@ def _is_relative_to(path: Path, root: Path) -> bool:
 def _reject_path_traversal(path: Path, label: str) -> None:
     if ".." in path.parts:
         raise SecurityError(f"{label} paths must not contain path traversal")
+
+
+def _reject_network_path(path: Path | str, label: str) -> None:
+    raw = str(path).strip().replace("/", "\\")
+    if raw.startswith("\\\\"):
+        raise SecurityError(f"{label} paths must not use UNC or network paths")
 
 
 def _ensure_trusted_root(root: Path, workspace: Path, label: str) -> None:
